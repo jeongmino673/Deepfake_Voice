@@ -1,1 +1,67 @@
-tokens.css
+/**
+ * css/tokens.css
+ * VOCAL FORENSICS — 전역 디자인 토큰 (Light Mode 단일 운영)
+ *
+ * 디자인 수정이 필요할 때 이 파일의 변수 값만 조정하면
+ * 전체 페이지의 색상, 여백 비율, 구분선 농도, 서체가 일괄 반영됩니다.
+ */
+
+:root {
+  /* ------------------------------------------------------------------------ */
+  /* 1. 컬러 시스템 (Archival Paper & Charcoal-Slate Ink)                      */
+  /* ------------------------------------------------------------------------ */
+  --color-bg: #EBEAE7;
+  --color-ink: #2A3636;
+
+  /* 기본 잉크(#2A3636) 기반 투명도 위계 */
+  --color-ink-muted: rgba(42, 54, 54, 0.66);   /* 보조 텍스트, 메타데이터 라벨, 축 눈금 */
+  --color-ink-subtle: rgba(42, 54, 54, 0.42);  /* 단위 표기(kHz, sec), 구분 기호 */
+
+  /* 1px 구조선 및 최소 음영 */
+  --color-line-strong: rgba(42, 54, 54, 0.28); /* 헤더 메인 가로선, 드롭존·스펙트로그램 테두리 */
+  --color-line: rgba(42, 54, 54, 0.16);        /* 좌·우 칼럼 수직 구분선, 게이지 트랙 */
+  --color-line-subtle: rgba(42, 54, 54, 0.09); /* 메타데이터 원장(Ledger) 내부 행 구분선 */
+  --color-surface-hover: rgba(42, 54, 54, 0.04); /* 드롭존 호버 및 드래그 오버 최소 음영 */
+
+  /* 판정 상태 색상 — CLASSIFICATION VERDICT 영역 전용 */
+  --color-deepfake: #6B0F1A;
+  --color-real: #2F3D4A;
+
+  /* ------------------------------------------------------------------------ */
+  /* 2. 타이포그래피 체계 (Editorial Serif + UI Sans + Tabular Monospace)      */
+  /* ------------------------------------------------------------------------ */
+  --font-serif: 'Newsreader', 'Noto Serif KR', Georgia, serif;
+  --font-sans: 'Inter', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ------------------------------------------------------------------------ */
+  /* 3. 여백 및 레이아웃 프레임 비율 (요청 8: 넉넉한 여백 중심)                */
+  /* ------------------------------------------------------------------------ */
+  --page-max-width: 1360px;
+  --page-pad-x: clamp(24px, 5vw, 72px);
+  --page-pad-y: clamp(24px, 4vh, 44px);
+
+  /* 8pt 기반 확장 간격 스케일 */
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px; /* 가운데 가로선을 제거한 상·하 구역 분리용 대형 여백 */
+
+  /* ------------------------------------------------------------------------ */
+  /* 4. 형태 및 모션 규칙 (Sharp Instrument Aesthetics)                        */
+  /* ------------------------------------------------------------------------ */
+  --radius-sharp: 0px; /* 직각 마감 (미세한 라운드가 필요할 경우 최대 2px 권장) */
+  --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1); /* 반동 없는 정밀 감속 곡선 */
+}
+
+/* 좁은 화면(태블릿·모바일)에서 여백 과밀 방지용 스케일 보정 */
+@media (max-width: 960px) {
+  :root {
+    --page-pad-x: 20px;
+    --page-pad-y: 20px;
+    --space-xl: 36px;
+    --space-2xl: 44px;
+  }
+}
