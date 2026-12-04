@@ -1,1 +1,246 @@
-index.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOCAL FORENSICS — Spectral Authenticity Analyzer</title>
+
+  <!-- Typography: Editorial Serif + Neo-Grotesque + Tabular Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+KR:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div class="page-frame">
+    <!-- 상단 마스트헤드 (라이트 모드 단일 운영, 하단 1px 메인 가로 구분선 유지) -->
+    <header class="masthead">
+      <div class="masthead-brand">
+        <h1 class="brand-title">VOCAL FORENSICS</h1>
+        <span class="brand-separator" aria-hidden="true">—</span>
+        <span class="brand-subtitle">SPECTRAL AUTHENTICITY ANALYZER</span>
+      </div>
+
+      <div class="masthead-status" aria-live="polite">
+        <span class="status-label">API:</span>
+        <span id="api-status-text" class="status-value" data-status="checking">CHECKING</span>
+      </div>
+    </header>
+
+    <!--
+      메인 작업 공간
+      data-stage 상태 흐름:
+      1) "idle"      : 파일 업로드 전 (중앙에 AUDIO SPECIMEN 및 '+' 드롭존만 표시)
+      2) "ready"     : 파일 업로드 후 (파일명, 오디오 파형, ANALYZE SPECIMEN 버튼 표시)
+      3) "analyzing" : 분석 진행 중 (2단계 화면 유지 + 인라인 로딩 표시)
+      4) "result"    : 분석 완료 (줌아웃 전환 후 좌·우 2단 전체 레이아웃 표시)
+    -->
+    <main id="workspace" class="workspace" data-stage="idle">
+      <!-- 좌측 칼럼 (초기 1·2단계에서는 중앙 단일 컨테이너로 동작) -->
+      <div class="column-left">
+        <!-- AUDIO SPECIMEN 영역 -->
+        <section id="specimen-panel" class="panel panel-specimen" aria-labelledby="heading-specimen">
+          <h2 id="heading-specimen" class="section-heading">AUDIO SPECIMEN</h2>
+
+          <!-- 숨겨진 실제 파일 입력기 -->
+          <input
+            type="file"
+            id="audio-file-input"
+            class="visually-hidden"
+            accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg"
+          />
+
+          <!-- 음성 파일 드롭존: 업로드 전 '+'만 표시, 업로드 후 파일명 표시 -->
+          <div
+            id="upload-dropzone"
+            class="upload-dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="음성 파일 업로드 또는 교체"
+          >
+            <span id="dropzone-plus" class="dropzone-plus" aria-hidden="true">+</span>
+            <span id="dropzone-filename" class="dropzone-filename" hidden></span>
+          </div>
+
+          <!-- 업로드 완료 후 표시되는 오디오 파형 및 분석 실행 영역 -->
+          <div id="specimen-controls" class="specimen-controls" hidden>
+            <div class="waveform-row">
+              <button
+                type="button"
+                id="play-toggle-btn"
+                class="play-toggle-btn"
+                aria-label="오디오 재생"
+                data-playing="false"
+              >
+                <span class="play-glyph" aria-hidden="true">▶</span>
+              </button>
+
+              <div class="waveform-canvas-wrap">
+                <canvas
+                  id="waveform-canvas"
+                  class="waveform-canvas"
+                  aria-label="업로드된 음성의 단색 파형"
+                ></canvas>
+              </div>
+            </div>
+
+            <div class="waveform-meta">
+              <span id="timecode-display" class="timecode">00:00.0 / 00:00.0</span>
+            </div>
+
+            <button type="button" id="analyze-btn" class="analyze-btn">
+              ANALYZE SPECIMEN
+            </button>
+
+            <!-- 2단계 분석 진행 중 인라인 로딩 표시 영역 -->
+            <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" hidden>
+              <div class="loading-track">
+                <div id="loading-bar" class="loading-bar"></div>
+              </div>
+              <p id="loading-status-text" class="loading-status-text">
+                ENCODING LOG-MEL SPECTROGRAM...
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACOUSTIC METADATA 영역 (가운데 가로선 없이 여백으로 분리, 결과 단계에서 표시) -->
+        <section
+          id="metadata-panel"
+          class="panel panel-metadata"
+          aria-labelledby="heading-metadata"
+          aria-hidden="true"
+        >
+          <h2 id="heading-metadata" class="section-heading">ACOUSTIC METADATA</h2>
+
+          <dl class="metadata-ledger">
+            <div class="ledger-row">
+              <dt class="ledger-key">SAMPLE RATE</dt>
+              <dd id="meta-sample-rate" class="ledger-value">—</dd>
+            </div>
+            <div class="ledger-row">
+              <dt class="ledger-key">BIT DEPTH</dt>
+              <dd id="meta-bit-depth" class="ledger-value">—</dd>
+            </div>
+            <div class="ledger-row">
+              <dt class="ledger-key">FFT WINDOW</dt>
+              <dd id="meta-fft-window" class="ledger-value">—</dd>
+            </div>
+            <div class="ledger-row">
+              <dt class="ledger-key">MEL BANDS</dt>
+              <dd id="meta-mel-bands" class="ledger-value">—</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- 우측 칼럼 (결과 단계에서 페이드인 표시) -->
+      <div class="column-right" aria-hidden="true">
+        <!-- LOG-MEL SPECTROGRAM 영역 -->
+        <section
+          id="spectrogram-panel"
+          class="panel panel-spectrogram"
+          aria-labelledby="heading-spectrogram"
+        >
+          <h2 id="heading-spectrogram" class="section-heading">LOG-MEL SPECTROGRAM</h2>
+
+          <div class="spectrogram-instrument">
+            <!-- 세로축: 주파수 눈금 (kHz) -->
+            <div class="axis-y" aria-hidden="true">
+              <span class="axis-unit">kHz</span>
+              <div id="axis-y-ticks" class="axis-y-ticks">
+                <span>12</span>
+                <span>10</span>
+                <span>8</span>
+                <span>6</span>
+                <span>4</span>
+                <span>2</span>
+                <span>0</span>
+              </div>
+            </div>
+
+            <!-- 스펙트로그램 플롯 및 계측 십자선(Crosshair) 영역 -->
+            <div id="spectrogram-viewport" class="spectrogram-viewport">
+              <img
+                id="spectrogram-image"
+                class="spectrogram-image"
+                src=""
+                alt="변환된 로그-멜 스펙트로그램 분석 이미지"
+                hidden
+              />
+              <div id="spectrogram-crosshair-x" class="crosshair crosshair-x" hidden></div>
+              <div id="spectrogram-crosshair-y" class="crosshair crosshair-y" hidden></div>
+              <div id="spectrogram-readout" class="spectrogram-readout" hidden></div>
+            </div>
+
+            <!-- 가로축: 시간 눈금 (sec) -->
+            <div class="axis-x" aria-hidden="true">
+              <div id="axis-x-ticks" class="axis-x-ticks">
+                <span>0</span>
+                <span>2</span>
+                <span>4</span>
+                <span>6</span>
+                <span>8</span>
+                <span>10</span>
+                <span>12</span>
+                <span>14</span>
+              </div>
+              <span class="axis-unit">sec</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLASSIFICATION VERDICT 영역 (가운데 가로선 없이 여백으로 분리) -->
+        <section
+          id="verdict-panel"
+          class="panel panel-verdict"
+          aria-labelledby="heading-verdict"
+          data-verdict=""
+        >
+          <h2 id="heading-verdict" class="section-heading">CLASSIFICATION VERDICT</h2>
+
+          <div class="verdict-grid">
+            <!-- 좌측: 수직 중앙에 배치되는 최종 판정 세리프 헤드라인 -->
+            <div class="verdict-headline-wrap">
+              <p id="verdict-headline" class="verdict-headline">—</p>
+            </div>
+
+            <!-- 우측: 단일 확률 게이지 바 + 감식 요약 소견 -->
+            <div class="verdict-details">
+              <div class="probability-block">
+                <div class="probability-labels">
+                  <span class="prob-label-primary">
+                    SYNTHETIC <strong id="prob-synthetic-value">0.0%</strong>
+                  </span>
+                  <span class="prob-label-secondary">
+                    REAL VOICE <strong id="prob-real-value">0.0%</strong>
+                  </span>
+                </div>
+
+                <div class="probability-track" role="img" aria-label="딥페이크 및 실제 음성 판정 확률 비율">
+                  <div id="probability-bar-fill" class="probability-bar-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="forensic-notes">
+                <p id="summary-note-left" class="forensic-note"></p>
+                <p id="summary-note-right" class="forensic-note"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 메인 컨트롤러 스크립트 (ES Module) -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
