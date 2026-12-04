@@ -1,1 +1,606 @@
-coponents.css
+/**
+ * css/components.css
+ * VOCAL FORENSICS — 개별 UI 컴포넌트 스타일
+ *
+ * 전제: css/tokens.css의 디자인 변수(--color-*, --font-*, --space-* 등)를 참조합니다.
+ * 원칙: 둥근 카드·그림자·그라데이션 배제, 1px 직선 구분선과 타이포그래피 위계 중심
+ */
+
+/* HTML hidden 속성이 display 규칙에 덮어쓰이지 않도록 보장 */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. 상단 마스트헤드 (Header)                                                 */
+/* -------------------------------------------------------------------------- */
+
+.masthead-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 요청 7: 프로그램 제목을 굵게 강조 */
+.brand-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.brand-separator {
+  color: var(--color-ink-subtle);
+  font-weight: 400;
+}
+
+.brand-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.masthead-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.status-label {
+  color: var(--color-ink-subtle);
+}
+
+.status-value {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.status-value[data-status="checking"] {
+  color: var(--color-ink-muted);
+}
+
+.status-value[data-status="offline"] {
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. 공통 섹션 제목 (구역 번호 제거, 메타데이터 내용과 명확히 구분되는 위계)    */
+/* -------------------------------------------------------------------------- */
+
+.section-heading {
+  margin: 0 0 var(--space-md) 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. AUDIO SPECIMEN — 드롭존, 단색 파형, 재생 및 분석 버튼, 로딩 표시          */
+/* -------------------------------------------------------------------------- */
+
+/* 요청 2: 업로드 전에는 '+'만 깔끔하게 중앙 배치 */
+.upload-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 156px;
+  padding: var(--space-md);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sharp);
+  background-color: transparent;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 180ms var(--ease-instrument),
+    border-color 180ms var(--ease-instrument),
+    min-height 240ms var(--ease-instrument);
+}
+
+.upload-dropzone:hover,
+.upload-dropzone:focus-visible {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-ink);
+  outline: none;
+}
+
+.upload-dropzone.is-dragover {
+  background-color: var(--color-surface-hover);
+  border-style: dashed;
+  border-color: var(--color-ink);
+}
+
+.upload-dropzone[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* 파일 업로드 후: 드롭존 높이를 정돈하고 파일명 표시 */
+.upload-dropzone.has-file {
+  min-height: 54px;
+  justify-content: flex-start;
+  padding: 14px 16px;
+  border-color: var(--color-line);
+}
+
+.dropzone-plus {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-ink-muted);
+  transition: color 180ms var(--ease-instrument), transform 180ms var(--ease-instrument);
+}
+
+.upload-dropzone:hover .dropzone-plus {
+  color: var(--color-ink);
+  transform: scale(1.06);
+}
+
+.dropzone-filename {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 업로드 완료 후 노출되는 파형 + 재생 + 버튼 묶음 */
+.specimen-controls {
+  margin-top: var(--space-md);
+}
+
+.waveform-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.play-toggle-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sharp);
+  background-color: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.play-toggle-btn:hover,
+.play-toggle-btn:focus-visible {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+  outline: none;
+}
+
+.play-glyph {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.waveform-canvas-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 52px;
+}
+
+.waveform-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.waveform-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+  margin-bottom: var(--space-md);
+}
+
+.timecode {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+}
+
+/* ANALYZE SPECIMEN 실행 버튼 (직각, 차콜 잉크 단색) */
+.analyze-btn {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sharp);
+  background-color: var(--color-ink);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+.analyze-btn:hover:not(:disabled),
+.analyze-btn:focus-visible:not(:disabled) {
+  background-color: transparent;
+  color: var(--color-ink);
+  outline: none;
+}
+
+.analyze-btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+/* 2단계 분석 진행 중 인라인 로딩 표시 */
+.loading-indicator {
+  margin-top: 16px;
+}
+
+.loading-track {
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-line);
+  overflow: hidden;
+}
+
+.loading-bar {
+  width: 0%;
+  height: 100%;
+  background-color: var(--color-ink);
+  transition: width 420ms var(--ease-instrument);
+}
+
+.loading-status-text {
+  margin: 10px 0 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-muted);
+}
+
+.loading-indicator.is-error .loading-track {
+  display: none;
+}
+
+.loading-indicator.is-error .loading-status-text {
+  color: var(--color-ink);
+  padding-left: 10px;
+  border-left: 2px solid var(--color-ink);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. ACOUSTIC METADATA — 원장(Ledger) 형태의 축소된 기술 제원 표              */
+/* -------------------------------------------------------------------------- */
+
+.metadata-ledger {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line-subtle);
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+
+/* 요청 6: 제목(12.5px)과 명확히 구분되도록 메타데이터 내용 글자 크기 축소 */
+.ledger-key {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  color: var(--color-ink-muted);
+}
+
+.ledger-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. LOG-MEL SPECTROGRAM — 눈금 축(kHz / sec)과 계측 십자선                   */
+/* -------------------------------------------------------------------------- */
+
+.spectrogram-instrument {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 10px;
+  row-gap: 8px;
+}
+
+.axis-y {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+.axis-unit {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-subtle);
+}
+
+.axis-y-ticks {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 6px;
+  line-height: 1;
+}
+
+.spectrogram-viewport {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  min-height: 210px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sharp);
+  background-color: var(--color-bg);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.spectrogram-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* 마우스 호버 계측 십자선 */
+.crosshair {
+  position: absolute;
+  pointer-events: none;
+  background-color: rgba(42, 54, 54, 0.42);
+}
+
+.crosshair-x {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.crosshair-y {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.spectrogram-readout {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--color-ink);
+  pointer-events: none;
+}
+
+.axis-x {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.axis-x-ticks {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. CLASSIFICATION VERDICT — 수직 중앙 헤드라인 + 단일 확률 게이지           */
+/*    판정 색상(#6B0F1A / #2F3D4A)은 오직 이 구역 내부에서만 제한적으로 사용     */
+/* -------------------------------------------------------------------------- */
+
+.panel-verdict {
+  --verdict-accent: var(--color-ink);
+}
+
+.panel-verdict[data-verdict="deepfake"] {
+  --verdict-accent: var(--color-deepfake);
+}
+
+.panel-verdict[data-verdict="real"] {
+  --verdict-accent: var(--color-real);
+}
+
+.verdict-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.9fr) minmax(260px, 1.35fr);
+  column-gap: var(--space-xl);
+  row-gap: var(--space-md);
+  align-items: stretch;
+}
+
+/* 요청 5: 판정 헤드라인을 아래로 내려 좌측 영역의 수직 중앙에 위치 */
+.verdict-headline-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.verdict-headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--verdict-accent);
+  text-transform: uppercase;
+}
+
+.verdict-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* 단일 선형 확률 게이지 바 */
+.probability-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.probability-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+.prob-label-primary {
+  color: var(--verdict-accent);
+}
+
+.prob-label-primary strong {
+  font-weight: 500;
+}
+
+.prob-label-secondary {
+  color: var(--color-ink-muted);
+}
+
+.prob-label-secondary strong {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.probability-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-sharp);
+  background-color: var(--color-line);
+  overflow: hidden;
+}
+
+.probability-bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--verdict-accent);
+  transition: width 550ms var(--ease-instrument);
+}
+
+/* 2단 감식 요약 소견 */
+.forensic-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.forensic-note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+  word-break: keep-all;
+}
+
+/* 좁은 화면(태블릿/모바일) 대응 */
+@media (max-width: 960px) {
+  .brand-separator,
+  .brand-subtitle {
+    display: none;
+  }
+
+  .verdict-grid {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-md);
+  }
+
+  .forensic-notes {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
