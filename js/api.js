@@ -11,10 +11,10 @@ import { API_CONFIG, AUDIO_CONFIG, getApiUrl } from './config.js';
 /* -------------------------------------------------------------------------- */
 
 // 1. 서버 연결 상태 확인용 엔드포인트 (예: 'https://username.pythonanywhere.com/health')
-const HEALTH_API_URL = '(링크)';
+const HEALTH_API_URL = 'https://minjeongmin.pythonanywhere.com/health';
 
 // 2. 음성 파일 업로드 및 딥페이크 판별 요청용 엔드포인트 (예: 'https://username.pythonanywhere.com/predict')
-const PREDICT_API_URL = '(링크)';
+const PREDICT_API_URL = 'https://minjeongmin.pythonanywhere.com/predict';
 
 /* -------------------------------------------------------------------------- */
 
