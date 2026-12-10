@@ -25,7 +25,7 @@ export const API_CONFIG = {
   HEALTH_TIMEOUT_MS: 8000,
 
   // true: 백엔드 없이 UI·로딩·줌아웃 전환 테스트 가능 / false: 실제 PythonAnywhere API 호출
-  USE_MOCK_API: true,
+  USE_MOCK_API: false,
 
   // 목업 모드에서 2번 화면 로딩 표시를 확인할 대기 시간 (ms)
   MOCK_DELAY_MS: 2200,
