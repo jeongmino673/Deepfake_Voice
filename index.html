@@ -58,16 +58,16 @@
           />
 
           <!-- 음성 파일 드롭존: 업로드 전 '+'만 표시, 업로드 후 파일명 표시 -->
-          <div
+          <label
             id="upload-dropzone"
+            for="audio-file-input"
             class="upload-dropzone"
-            role="button"
             tabindex="0"
             aria-label="음성 파일 업로드 또는 교체"
           >
             <span id="dropzone-plus" class="dropzone-plus" aria-hidden="true">+</span>
             <span id="dropzone-filename" class="dropzone-filename" hidden></span>
-          </div>
+          </label>
 
           <!-- 업로드 완료 후 표시되는 오디오 파형 및 분석 실행 영역 -->
           <div id="specimen-controls" class="specimen-controls" hidden>
