@@ -117,11 +117,8 @@ function setApiStatus(statusKey, label) {
 function bindUploadEvents() {
   const { dropzone, fileInput } = elements;
 
-  dropzone.addEventListener('click', () => {
-    if (state.stage === 'analyzing') return;
-    fileInput.click();
-  });
-
+  // <label for="audio-file-input">이 클릭 시 기본 동작으로 파일창을 열므로
+  // 키보드(Enter/Space) 접근성 이벤트만 유지합니다.
   dropzone.addEventListener('keydown', (event) => {
     if (state.stage === 'analyzing') return;
     if (event.key === 'Enter' || event.key === ' ') {
