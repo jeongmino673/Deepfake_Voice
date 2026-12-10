@@ -9,12 +9,12 @@
 
 export const API_CONFIG = {
   // PythonAnywhere 웹페이지 기본 주소 (끝에 슬래시 '/' 제외)
-  BASE_URL: 'https://YOUR_USERNAME.pythonanywhere.com',
+  BASE_URL: 'https://minjeongmin.pythonanywhere.com',
 
   // 백엔드 라우트 경로
   ENDPOINTS: {
-    HEALTH: '/health',   // 상단 우측 'API: CONNECTED' 연결 상태 확인용 (GET)
-    PREDICT: '/predict', // 음성 파일 업로드 및 딥페이크 판별 요청용 (POST)
+    HEALTH: 'https://minjeongmin.pythonanywhere.com/health',   // 상단 우측 'API: CONNECTED' 연결 상태 확인용 (GET)
+    PREDICT: 'https://minjeongmin.pythonanywhere.com/predict', // 음성 파일 업로드 및 딥페이크 판별 요청용 (POST)
   },
 
   // FormData에 음성 파일을 담을 때 사용할 키 이름 (Flask 예: request.files['audio'])
